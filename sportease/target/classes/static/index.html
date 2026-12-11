@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportEase - Sports Equipment Rental Management System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="App.navigateTo('home')">
+                <div class="logo-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+                <span>Sport<span class="highlight">Ease</span></span>
+            </a>
+
+            <nav class="nav-menu">
+                <a href="#home" class="nav-link active" data-view="home" onclick="App.navigateTo('home')"><i class="fa-solid fa-house"></i> Home</a>
+                <a href="#catalog" class="nav-link" data-view="catalog" onclick="App.navigateTo('catalog')"><i class="fa-solid fa-boxes-stacked"></i> Catalog</a>
+                <a href="#my-rentals" class="nav-link user-only" data-view="my-rentals" onclick="App.navigateTo('my-rentals')" style="display:none;"><i class="fa-solid fa-calendar-check"></i> My Bookings</a>
+                <a href="#admin" class="nav-link admin-only" data-view="admin" onclick="App.navigateTo('admin')" style="display:none;"><i class="fa-solid fa-chart-pie"></i> Admin Portal</a>
+            </nav>
+
+            <div class="nav-actions">
+                <div id="authGuestActions" class="auth-buttons">
+                    <button class="btn btn-outline" onclick="App.openAuthModal('login')"><i class="fa-solid fa-arrow-right-to-bracket"></i> Login</button>
+                    <button class="btn btn-primary" onclick="App.openAuthModal('register')"><i class="fa-solid fa-user-plus"></i> Register</button>
+                </div>
+                <div id="authUserActions" class="user-profile" style="display:none;">
+                    <div class="user-pill">
+                        <i class="fa-solid fa-circle-user"></i>
+                        <span id="navUserName">User</span>
+                        <span id="navUserBadge" class="badge badge-subtle">MEMBER</span>
+                    </div>
+                    <button class="btn btn-ghost btn-sm" onclick="App.logout()" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main class="main-content">
+        <!-- 1. HOME VIEW -->
+        <section id="viewHome" class="view active">
+            <div class="hero-banner">
+                <div class="hero-content">
+                    <span class="hero-badge"><i class="fa-solid fa-award"></i> Professional Sports Gear on Demand</span>
+                    <h1>Rent High-Performance <span class="gradient-text">Sports Equipment</span></h1>
+                    <p>Access pro-grade cricket bats, FIFA-certified footballs, badminton rackets, tennis gear, and mountain bikes without the heavy cost of ownership. Fast delivery, insured gear, zero hassle.</p>
+                    <div class="hero-search-bar">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="heroSearchInput" placeholder="Search bat, football, racket, mountain bike, weights...">
+                        <button class="btn btn-primary" onclick="App.searchFromHero()"><i class="fa-solid fa-arrow-right"></i> Search Gear</button>
+                    </div>
+                    <div class="quick-category-pills">
+                        <span class="pill-title">Popular:</span>
+                        <button class="category-pill" onclick="App.filterCategory('Cricket')"><i class="fa-solid fa-baseball-bat-ball"></i> Cricket</button>
+                        <button class="category-pill" onclick="App.filterCategory('Football')"><i class="fa-solid fa-futbol"></i> Football</button>
+                        <button class="category-pill" onclick="App.filterCategory('Badminton')"><i class="fa-solid fa-feather"></i> Badminton</button>
+                        <button class="category-pill" onclick="App.filterCategory('Tennis')"><i class="fa-solid fa-table-tennis-paddle-ball"></i> Tennis</button>
+                        <button class="category-pill" onclick="App.filterCategory('Cycling')"><i class="fa-solid fa-bicycle"></i> Cycling</button>
+                    </div>
+                </div>
+                <div class="hero-image-wrap">
+                    <img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1000&q=80" alt="Athletic gear hero" class="hero-img">
+                    <div class="floating-stat stat-1">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <div>
+                            <strong>100% Insured</strong>
+                            <span>Quality checked gear</span>
+                        </div>
+                    </div>
+                    <div class="floating-stat stat-2">
+                        <i class="fa-solid fa-truck-fast"></i>
+                        <div>
+                            <strong>Doorstep Delivery</strong>
+                            <span>Flexible rental days</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Row -->
+            <div class="features-section">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-money-bill-transfer"></i></div>
+                    <h3>Transparent Pricing</h3>
+                    <p>Rent by the day in Rupees (₹) with clear security deposit terms and automated double-booking prevention.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-medal"></i></div>
+                    <h3>Pro-Grade Gear</h3>
+                    <p>Carefully maintained equipment from leading global brands including Kookaburra, Adidas, Yonex, and Wilson.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    <h3>Instant Availability Check</h3>
+                    <p>Live calendar booking prevents overlaps. Choose start and end dates with real-time quote generation.</p>
+                </div>
+            </div>
+
+            <!-- Featured Equipment Showcase -->
+            <div class="section-header">
+                <div>
+                    <h2>Featured Equipment</h2>
+                    <p>Top rented gear ready for your next tournament or weekend workout.</p>
+                </div>
+                <button class="btn btn-outline" onclick="App.navigateTo('catalog')">View All Equipment <i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <div id="homeFeaturedGrid" class="equipment-grid">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+        <!-- 2. CATALOG VIEW -->
+        <section id="viewCatalog" class="view">
+            <div class="catalog-layout">
+                <!-- Sidebar Filters -->
+                <aside class="catalog-filters">
+                    <div class="filter-card">
+                        <div class="filter-header">
+                            <h3><i class="fa-solid fa-sliders"></i> Filters</h3>
+                            <button class="btn-link" onclick="App.resetFilters()">Reset</button>
+                        </div>
+
+                        <!-- Search -->
+                        <div class="filter-group">
+                            <label><i class="fa-solid fa-magnifying-glass"></i> Keyword</label>
+                            <input type="text" id="catalogSearch" class="form-control" placeholder="Search by name, brand...">
+                        </div>
+
+                        <!-- Category -->
+                        <div class="filter-group">
+                            <label><i class="fa-solid fa-shapes"></i> Category</label>
+                            <select id="catalogCategory" class="form-control">
+                                <option value="">All Sports</option>
+                                <option value="Cricket">Cricket</option>
+                                <option value="Football">Football</option>
+                                <option value="Badminton">Badminton</option>
+                                <option value="Tennis">Tennis</option>
+                                <option value="Basketball">Basketball</option>
+                                <option value="Gym & Fitness">Gym & Fitness</option>
+                                <option value="Cycling">Cycling</option>
+                                <option value="Table Tennis">Table Tennis</option>
+                            </select>
+                        </div>
+
+                        <!-- Condition -->
+                        <div class="filter-group">
+                            <label><i class="fa-solid fa-sparkles"></i> Gear Condition</label>
+                            <select id="catalogCondition" class="form-control">
+                                <option value="">Any Condition</option>
+                                <option value="BRAND_NEW">Brand New</option>
+                                <option value="EXCELLENT">Excellent</option>
+                                <option value="GOOD">Good</option>
+                            </select>
+                        </div>
+
+                        <!-- Max Price Range in Rupees -->
+                        <div class="filter-group">
+                            <div class="range-labels">
+                                <label><i class="fa-solid fa-tag"></i> Max Price / Day</label>
+                                <span id="priceRangeValue" class="range-val">₹2,000</span>
+                            </div>
+                            <input type="range" id="catalogMaxPrice" min="50" max="2000" step="50" value="2000" class="range-slider">
+                        </div>
+
+                        <button class="btn btn-primary btn-block" onclick="App.applyCatalogFilters()">Apply Filters</button>
+                    </div>
+                </aside>
+
+                <!-- Equipment Results Area -->
+                <div class="catalog-content">
+                    <div class="catalog-toolbar">
+                        <div class="results-count">Showing <span id="equipmentCount">0</span> items</div>
+                        <div class="sort-wrap">
+                            <label for="catalogSort">Sort by:</label>
+                            <select id="catalogSort" class="form-control form-control-sm" onchange="App.sortEquipment()">
+                                <option value="featured">Featured</option>
+                                <option value="price-asc">Price: Low to High</option>
+                                <option value="price-desc">Price: High to Low</option>
+                                <option value="name">Name: A-Z</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="catalogGrid" class="equipment-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                    <div id="catalogEmpty" class="empty-state" style="display:none;">
+                        <i class="fa-solid fa-box-open"></i>
+                        <h3>No equipment matches your filters</h3>
+                        <p>Try widening your search terms, adjusting max price, or selecting all categories.</p>
+                        <button class="btn btn-outline" onclick="App.resetFilters()">Clear Filters</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. MY RENTALS VIEW -->
+        <section id="viewMyRentals" class="view">
+            <div class="container-inner">
+                <div class="section-header">
+                    <div>
+                        <h2>My Rental History & Active Bookings</h2>
+                        <p>Track your reservations, view booking receipts, and manage equipment return schedules.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="App.navigateTo('catalog')"><i class="fa-solid fa-plus"></i> New Reservation</button>
+                </div>
+
+                <div id="myRentalsLoading" class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading your reservations...</p>
+                </div>
+
+                <div id="myRentalsContainer" class="rentals-list">
+                    <!-- Populated by JS -->
+                </div>
+
+                <div id="myRentalsEmpty" class="empty-state" style="display:none;">
+                    <i class="fa-solid fa-calendar-xmark"></i>
+                    <h3>No rental bookings yet</h3>
+                    <p>Browse our sports gear catalog and make your first equipment reservation today!</p>
+                    <button class="btn btn-primary" onclick="App.navigateTo('catalog')">Browse Equipment</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ADMIN DASHBOARD VIEW -->
+        <section id="viewAdmin" class="view">
+            <div class="container-inner">
+                <div class="admin-topbar">
+                    <div>
+                        <h2><i class="fa-solid fa-chart-line"></i> Administrator Control Center</h2>
+                        <p>Overview of system metrics, live equipment fleet, customer bookings, and users.</p>
+                    </div>
+                    <div class="admin-quick-actions">
+                        <button class="btn btn-primary" onclick="App.openAddEquipmentModal()"><i class="fa-solid fa-plus"></i> Add Equipment</button>
+                        <button class="btn btn-outline" onclick="App.loadAdminStats()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                </div>
+
+                <!-- Stats Cards Row (in Rupees) -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon metric-icon-green"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Total Revenue</span>
+                            <span id="metricRevenue" class="metric-value">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon metric-icon-blue"><i class="fa-solid fa-calendar-check"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Total Bookings</span>
+                            <span id="metricRentals" class="metric-value">0</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon metric-icon-purple"><i class="fa-solid fa-clock"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Active / Booked</span>
+                            <span id="metricActiveRentals" class="metric-value">0</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon metric-icon-amber"><i class="fa-solid fa-boxes-stacked"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Equipment Items</span>
+                            <span id="metricEquipment" class="metric-value">0</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon metric-icon-teal"><i class="fa-solid fa-warehouse"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Total Fleet Units</span>
+                            <span id="metricTotalStock" class="metric-value">0</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon metric-icon-rose"><i class="fa-solid fa-users"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Registered Members</span>
+                            <span id="metricUsers" class="metric-value">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Tabs -->
+                <div class="tab-container">
+                    <div class="tab-nav">
+                        <button class="tab-btn active" data-tab="tabRentals" onclick="App.switchAdminTab('tabRentals')"><i class="fa-solid fa-calendar-days"></i> Rental Bookings</button>
+                        <button class="tab-btn" data-tab="tabEquipment" onclick="App.switchAdminTab('tabEquipment')"><i class="fa-solid fa-boxes-packing"></i> Equipment Fleet</button>
+                        <button class="tab-btn" data-tab="tabUsers" onclick="App.switchAdminTab('tabUsers')"><i class="fa-solid fa-users-gear"></i> System Users</button>
+                    </div>
+
+                    <!-- Tab 1: Rentals Table -->
+                    <div id="tabRentals" class="tab-pane active">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Customer</th>
+                                        <th>Equipment</th>
+                                        <th>Dates (Days)</th>
+                                        <th>Total (₹)</th>
+                                        <th>Status</th>
+                                        <th>Change Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminRentalsTableBody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Equipment Fleet Table -->
+                    <div id="tabEquipment" class="tab-pane">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Image</th>
+                                        <th>Name & Brand</th>
+                                        <th>Category</th>
+                                        <th>Price/Day (₹)</th>
+                                        <th>Deposit (₹)</th>
+                                        <th>Condition</th>
+                                        <th>Stock</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminEquipmentTableBody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Users Table -->
+                    <div id="tabUsers" class="tab-pane">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>User ID</th>
+                                        <th>Full Name</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Role</th>
+                                        <th>Registered Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminUsersTableBody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL 1: EQUIPMENT DETAILS & LIVE DATE AVAILABILITY CHECKER -->
+    <div id="equipmentDetailModal" class="modal-overlay">
+        <div class="modal-card modal-lg">
+            <button class="modal-close" onclick="App.closeModals()">&times;</button>
+            <div class="modal-grid">
+                <div class="modal-image-col">
+                    <img id="detailImg" src="" alt="Equipment preview" class="modal-hero-img">
+                    <div class="detail-tags">
+                        <span id="detailCategory" class="badge badge-category">Sport</span>
+                        <span id="detailCondition" class="badge badge-condition">Condition</span>
+                        <span id="detailStock" class="badge badge-stock">Available Units: 1</span>
+                    </div>
+                </div>
+                <div class="modal-content-col">
+                    <h2 id="detailTitle">Equipment Name</h2>
+                    <div class="detail-brand" id="detailBrand">Brand: Wilson</div>
+                    <p id="detailDesc" class="detail-description">Description text...</p>
+
+                    <div class="price-strip">
+                        <div class="price-item">
+                            <span class="label">Rental Rate</span>
+                            <span class="val"><strong id="detailRate">₹0.00</strong> / day</span>
+                        </div>
+                        <div class="price-item">
+                            <span class="label">Refundable Deposit</span>
+                            <span class="val"><strong id="detailDeposit">₹0.00</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Date Checker Form -->
+                    <div class="booking-date-card">
+                        <h4><i class="fa-solid fa-calendar-days"></i> Select Rental Dates</h4>
+                        <div class="date-inputs-row">
+                            <div class="form-group">
+                                <label for="bookStartDate">Start Date</label>
+                                <input type="date" id="bookStartDate" class="form-control" onchange="App.onDateChange()">
+                            </div>
+                            <div class="form-group">
+                                <label for="bookEndDate">End Date</label>
+                                <input type="date" id="bookEndDate" class="form-control" onchange="App.onDateChange()">
+                            </div>
+                        </div>
+
+                        <!-- Real-time quote preview in Rupees -->
+                        <div id="liveQuoteBox" class="quote-box" style="display:none;">
+                            <div class="quote-row">
+                                <span>Duration:</span>
+                                <strong id="quoteDays">1 day</strong>
+                            </div>
+                            <div class="quote-row">
+                                <span>Rental Cost (<span id="quoteCalcFormula">1 x ₹0</span>):</span>
+                                <strong id="quoteRentalCost">₹0.00</strong>
+                            </div>
+                            <div class="quote-row">
+                                <span>Refundable Security Deposit:</span>
+                                <strong id="quoteDepositCost">₹0.00</strong>
+                            </div>
+                            <hr class="quote-divider">
+                            <div class="quote-row total-row">
+                                <span>Estimated Total:</span>
+                                <strong id="quoteTotal">₹0.00</strong>
+                            </div>
+                        </div>
+
+                        <!-- Live Availability Result Badge -->
+                        <div id="availabilityStatus" class="availability-alert" style="display:none;">
+                            <i class="fa-solid fa-info-circle"></i>
+                            <span id="availabilityMsg">Checking availability...</span>
+                        </div>
+
+                        <div class="modal-action-buttons">
+                            <button id="btnCheckAvailability" class="btn btn-outline" onclick="App.checkLiveAvailability()">
+                                <i class="fa-solid fa-clock-rotate-left"></i> Check Availability
+                            </button>
+                            <button id="btnProceedBooking" class="btn btn-primary" onclick="App.proceedToCheckout()" disabled>
+                                <i class="fa-solid fa-arrow-right"></i> Book Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: CHECKOUT & ADDRESS MODAL -->
+    <div id="checkoutModal" class="modal-overlay">
+        <div class="modal-card">
+            <button class="modal-close" onclick="App.closeModals()">&times;</button>
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-truck-ramp-box"></i> Confirm Equipment Booking</h3>
+                <p>Verify your rental period and delivery address to complete reservation.</p>
+            </div>
+            <div class="checkout-summary" id="checkoutSummaryBox">
+                <!-- Injected summary -->
+            </div>
+            <form id="checkoutForm" onsubmit="App.submitBooking(event)">
+                <div class="form-group">
+                    <label for="checkoutAddress">Delivery / Pickup Address <span class="req">*</span></label>
+                    <input type="text" id="checkoutAddress" class="form-control" required placeholder="e.g. Flat 402, Greenfield Apartments, Sector 14">
+                </div>
+                <div class="form-group">
+                    <label for="checkoutPhone">Contact Phone Number <span class="req">*</span></label>
+                    <input type="tel" id="checkoutPhone" class="form-control" required placeholder="+91-9876543210">
+                </div>
+                <div class="form-group">
+                    <label for="checkoutNotes">Special Instructions / Equipment Setup Notes</label>
+                    <textarea id="checkoutNotes" class="form-control" rows="2" placeholder="e.g. Ring doorbell, deliver before 10 AM, need grip tape."></textarea>
+                </div>
+                <div class="form-agreement">
+                    <label>
+                        <input type="checkbox" required> I agree to return equipment in original working condition by the specified end date.
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="App.closeModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btnSubmitBooking"><i class="fa-solid fa-check"></i> Complete Reservation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: BOOKING CONFIRMATION RECEIPT -->
+    <div id="receiptModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="receipt-success-icon">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h2 class="text-center">Booking Confirmed!</h2>
+            <p class="text-center text-muted">Your sports equipment has been reserved in the system.</p>
+
+            <div class="receipt-card" id="receiptDetailsCard">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div class="modal-footer justify-center">
+                <button class="btn btn-outline" onclick="App.closeModals(); App.navigateTo('catalog');">Rent More Gear</button>
+                <button class="btn btn-primary" onclick="App.closeModals(); App.navigateTo('my-rentals');">View My Bookings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: AUTH (LOGIN / REGISTER) -->
+    <div id="authModal" class="modal-overlay">
+        <div class="modal-card modal-sm">
+            <button class="modal-close" onclick="App.closeModals()">&times;</button>
+            <div class="auth-tabs">
+                <button id="authTabLogin" class="auth-tab-btn active" onclick="App.switchAuthTab('login')">Login</button>
+                <button id="authTabRegister" class="auth-tab-btn" onclick="App.switchAuthTab('register')">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form active" onsubmit="App.submitLogin(event)">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" class="form-control" required placeholder="alex@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" class="form-control" required placeholder="••••••••">
+                </div>
+                <div class="demo-logins">
+                    <small>Quick test logins:</small>
+                    <div class="demo-buttons">
+                        <button type="button" class="btn-chip" onclick="App.fillDemoLogin('alex@example.com', 'user123')">Alex (User)</button>
+                        <button type="button" class="btn-chip" onclick="App.fillDemoLogin('admin@sportease.com', 'admin123')">Admin</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="auth-form" onsubmit="App.submitRegister(event)">
+                <div class="form-group">
+                    <label for="regFullName">Full Name</label>
+                    <input type="text" id="regFullName" class="form-control" required placeholder="Alex Johnson">
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email Address</label>
+                    <input type="email" id="regEmail" class="form-control" required placeholder="alex@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password (6+ chars)</label>
+                    <input type="password" id="regPassword" class="form-control" required minlength="6" placeholder="••••••••">
+                </div>
+                <div class="form-group">
+                    <label for="regPhone">Phone Number</label>
+                    <input type="tel" id="regPhone" class="form-control" placeholder="+91-9876543210">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: ADD / EDIT EQUIPMENT (ADMIN ONLY) -->
+    <div id="equipmentFormModal" class="modal-overlay">
+        <div class="modal-card">
+            <button class="modal-close" onclick="App.closeModals()">&times;</button>
+            <div class="modal-header">
+                <h3 id="equipmentModalTitle"><i class="fa-solid fa-plus-circle"></i> Add New Sports Equipment</h3>
+            </div>
+            <form id="equipmentForm" onsubmit="App.submitEquipmentForm(event)">
+                <input type="hidden" id="eqFormId">
+                <div class="form-group">
+                    <label for="eqName">Equipment Name <span class="req">*</span></label>
+                    <input type="text" id="eqName" class="form-control" required placeholder="e.g. Kookaburra Kahuna Bat">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eqCategory">Sport Category <span class="req">*</span></label>
+                        <select id="eqCategory" class="form-control" required>
+                            <option value="Cricket">Cricket</option>
+                            <option value="Football">Football</option>
+                            <option value="Badminton">Badminton</option>
+                            <option value="Tennis">Tennis</option>
+                            <option value="Basketball">Basketball</option>
+                            <option value="Gym & Fitness">Gym & Fitness</option>
+                            <option value="Cycling">Cycling</option>
+                            <option value="Table Tennis">Table Tennis</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="eqBrand">Brand</label>
+                        <input type="text" id="eqBrand" class="form-control" placeholder="e.g. Wilson, Adidas">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eqPrice">Price / Day (₹) <span class="req">*</span></label>
+                        <input type="number" id="eqPrice" class="form-control" required min="10" step="10" placeholder="350">
+                    </div>
+                    <div class="form-group">
+                        <label for="eqDeposit">Deposit (₹)</label>
+                        <input type="number" id="eqDeposit" class="form-control" min="0" step="50" placeholder="500">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eqCondition">Condition <span class="req">*</span></label>
+                        <select id="eqCondition" class="form-control" required>
+                            <option value="BRAND_NEW">Brand New</option>
+                            <option value="EXCELLENT">Excellent</option>
+                            <option value="GOOD">Good</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="eqQuantity">Total Inventory Quantity <span class="req">*</span></label>
+                        <input type="number" id="eqQuantity" class="form-control" required min="1" step="1" value="3">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="eqImageUrl">Image URL</label>
+                    <input type="url" id="eqImageUrl" class="form-control" placeholder="https://images.unsplash.com/...">
+                </div>
+                <div class="form-group">
+                    <label for="eqDescription">Description</label>
+                    <textarea id="eqDescription" class="form-control" rows="3" placeholder="Specifications, dimensions, material..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="App.closeModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save Equipment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <div class="logo">
+                    <div class="logo-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+                    <span>Sport<span class="highlight">Ease</span></span>
+                </div>
+                <p>Your premier online sports equipment rental management platform. Connecting athletes with tournament-ready gear anytime, anywhere.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
+                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="#"><i class="fa-brands fa-github"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#" onclick="App.navigateTo('catalog')">Equipment Catalog</a></li>
+                    <li><a href="#" onclick="App.navigateTo('home')">Featured Sports</a></li>
+                    <li><a href="#" onclick="App.openAuthModal('login')">Customer Login</a></li>
+                    <li><a href="#" onclick="App.openAuthModal('register')">Register Account</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Sports Categories</h4>
+                <ul>
+                    <li><a href="#" onclick="App.filterCategory('Cricket')">Cricket Gear</a></li>
+                    <li><a href="#" onclick="App.filterCategory('Football')">Football Kits</a></li>
+                    <li><a href="#" onclick="App.filterCategory('Badminton')">Badminton & Rackets</a></li>
+                    <li><a href="#" onclick="App.filterCategory('Tennis')">Tennis Equipment</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>System Architecture</h4>
+                <div class="tech-tags">
+                    <span class="tech-tag">Spring Boot 3</span>
+                    <span class="tech-tag">Spring Data JPA</span>
+                    <span class="tech-tag">MySQL Database</span>
+                    <span class="tech-tag">REST API</span>
+                    <span class="tech-tag">HTML5 / Vanilla JS</span>
+                </div>
+                <p class="copyright">&copy; 2026 SportEase Inc. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
